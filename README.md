@@ -68,6 +68,11 @@ junit-collision-check 'reports/**/*.xml'
 No PyPI publication is assumed by these instructions. The build uses setuptools;
 the installed CLI itself has no dependencies beyond Python's standard library.
 
+The [v0.1.0 release](https://github.com/sunxiuguo/junit-collision-check/releases/tag/v0.1.0)
+supports `class-name` and `suite-class-name`. To use the `gitlab` profile below,
+use a source checkout that includes it. Run `junit-collision-check --help`
+to see which identities your installed version supports.
+
 ### Choose the right identity
 
 For the pinned GitLab source consumer, see the opt-in
@@ -143,9 +148,19 @@ attempts. It includes [GitHub Actions](examples/pytest-ci/#minimal-github-action
 and [GitLab CI](examples/pytest-ci/#minimal-gitlab-ci-recipe) recipes that preserve
 test failures while checking report identities.
 
+For a second producer ecosystem, the optional [JUnit parameterized-class upgrade
+check](examples/junit-parameterized-class/) generates real legacy XML with pinned
+6.0.3 and 6.1.3 artifacts. It reproduces an already-fixed historical collision
+and verifies the clean upgraded control; it does not claim current JUnit is broken.
+
+For named Vitest projects sharing file and test titles, see the
+[project-identity example](examples/vitest-projects/). It pairs an offline audit
+with a built-in reporter configuration and a tested converter/consumer boundary;
+it does not claim complete historical reporting or selective reruns.
+
 For a JavaScript producer, the [Playwright API-only example](examples/playwright-api/)
-generates real multi-project and sharded JUnit reports, verifies the existing
-project-name setting, and keeps successful retries separate from collisions.
+audits real multi-project and sharded reports, plus the blob-to-JUnit merge step.
+It keeps test failures and duplicate identities separate.
 
 ## Python API
 
@@ -167,8 +182,12 @@ See [input and output contract](docs/contract.md).
 
 - [ProgramBench #64](https://github.com/facebookresearch/ProgramBench/issues/64)
   describes retry records causing a failed test to contribute passing records to
-  a score. It was open when checked on 2026-10-05, with an upstream fix proposed
-  in [#63](https://github.com/facebookresearch/ProgramBench/pull/63)
+  a score. Checked on 2026-11-17: the issue remains open, but main pins the
+  plugin to 16.4 and proposed fix [#63](https://github.com/facebookresearch/ProgramBench/pull/63)
+  was closed as superseded. The separate dependency-freeze proposal
+  [#70](https://github.com/facebookresearch/ProgramBench/pull/70) remains open.
+  This is historical failure-class evidence, not a claim that current main
+  reproduces the original failure
 - [Kubescape #3007](https://github.com/kubescape/kubescape/issues/3007) documented
   multiple controls sharing JUnit identities. That issue is completed; it is
   historical evidence for this failure class, not an unresolved bug claim
@@ -179,6 +198,13 @@ This project audits generated artifacts; it does not replace upstream fixes.
 [Research and alternatives](docs/research.md) explains the narrow scope.
 
 ## Limits and privacy
+
+A `clean` result only describes duplicate identities in parsed records, not test
+success or report completeness. If the producer already merged distinct tests,
+the auditor cannot reconstruct them. See the [Gradle merged-report boundary](examples/gradle-merged-boundary/)
+for a verified limitation and a runnable synthetic illustration. Retry metadata
+alone does not prove a collision.
+
 
 Supported: a `testsuite` root, a `testsuites` root containing suites, nested suites,
 and consistent namespaces. DTDs and custom entities are rejected. External entities

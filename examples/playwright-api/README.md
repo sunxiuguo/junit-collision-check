@@ -87,6 +87,29 @@ not infer a new ordering or rewrite those results.
 The reporter already provides the project-name setting, and its retry support
 is already implemented. This is a runnable consumer example, not a new
 Playwright bug fix, replacement reporter or claim of external adoption.
-No hosted GitLab/Jenkins ingestion, browser-engine execution, Playwright blob
-merge, or live CI run is established by this local example. GitLab/Jenkins may
-have consumer-specific identity rules beyond the default tuple used here.
+This local example does not test hosted GitLab/Jenkins ingestion, browser
+engines, or a live CI run. Consumers can apply identity rules beyond the
+default tuple used here.
+
+## Check the blob-to-JUnit merge step
+
+If workers write blob reports, set `PLAYWRIGHT_JUNIT_INCLUDE_PROJECT_IN_TEST_NAME=1`
+on the job that writes the final JUnit XML, not only on the workers:
+
+```sh
+PLAYWRIGHT_JUNIT_INCLUDE_PROJECT_IN_TEST_NAME=1 \
+PLAYWRIGHT_JUNIT_OUTPUT_FILE=results.xml \
+  npx playwright merge-reports --reporter=junit ./blob-report
+```
+
+From this example directory, run `python probe-blob.py` after the same locked
+npm install (verified on Linux). It uses the checker from the current checkout
+and no HTTP server.
+Both named projects fail one harmless assertion. Converting the same blob twice
+produces two failures in both XML files. The default report has one identity and
+audit exit 1; project-prefixed XML has two identities and audit exit 0.
+The narrower GitLab profile rejects both unmodified Playwright XML outputs
+(exit 2, unsupported profile); no hosted consumer was tested. Keep the runner's
+failure gate, and check how your consumer handles a change in identity history.
+
+[Playwright JUnit reporter options](https://playwright.dev/docs/test-reporters#junit-reporter)
