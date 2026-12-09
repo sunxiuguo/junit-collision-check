@@ -1,0 +1,10 @@
+plugins { id 'base' }
+tasks.register('nativeTest', Test) {
+ testClassesDirs = files('precompiled')
+ classpath = files('precompiled', 'standalone.jar')
+ useJUnitPlatform()
+ binaryResultsDirectory = layout.buildDirectory.dir('test-binary')
+ reports.html.required = false
+ reports.html.outputLocation = layout.buildDirectory.dir('test-report-html')
+ reports.junitXml.outputLocation = layout.buildDirectory.dir('test-results/nativeTest')
+}
