@@ -162,6 +162,8 @@ For named Vitest projects sharing file and test titles, see the
 with a built-in reporter configuration and a tested converter/consumer boundary;
 it does not claim complete historical reporting or selective reruns.
 
+For Jest with jest-junit, the [native report example](examples/jest-junit/) shows a green test run with duplicate report identities, plus a function-template control.
+
 ## Python API
 
 ```python
