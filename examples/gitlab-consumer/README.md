@@ -89,14 +89,17 @@ consumer version before relying on it; the evidence is version-specific.
 The [reported integration problem](https://github.com/TestSprite/testsprite-cli/issues/515)
 is two distinct logical tests with the same readable title in a multi-project
 test list. Their `testId`/`runId` metadata does not distinguish the pinned GitLab
-key. The existing [upstream fix PR #521](https://github.com/TestSprite/testsprite-cli/pull/521)
-changes colliding names. This example credits that work; it does not replace it.
+key. [PR #521](https://github.com/TestSprite/testsprite-cli/pull/521) proposed
+changing colliding names but closed without merging. The later
+[PR #724](https://github.com/TestSprite/testsprite-cli/pull/724) merged and shipped
+in [v0.17.0](https://github.com/TestSprite/testsprite-cli/releases/tag/v0.17.0). The
+fixture below still tests the historical #521 renderer, not the shipped release.
 
 `testsprite-before.xml` and `testsprite-pr521.xml` were generated from synthetic
 inputs by the unchanged `buildJUnitReport` renderer at
 [`988c0355`](https://github.com/TestSprite/testsprite-cli/blob/988c0355bb05631e9c6c1785e443937ff2a88c0e/src/lib/junit-report.ts)
-and [PR head `ade73bf5`](https://github.com/luckyzd/testsprite-cli/blob/ade73bf5b48424d0f987ca635633d7ab95450ffb/src/lib/junit-report.ts).
-Both contain two failed cases; the second includes the upstream name suffixes.
+and [historical PR #521 revision `ade73bf5`](https://github.com/luckyzd/testsprite-cli/blob/ade73bf5b48424d0f987ca635633d7ab95450ffb/src/lib/junit-report.ts).
+Both contain two failed cases; the second includes the proposed name suffixes.
 
 ```sh
 python -m junit_collision_check examples/gitlab-consumer/testsprite-before.xml --identity gitlab
