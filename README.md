@@ -164,6 +164,10 @@ it does not claim complete historical reporting or selective reruns.
 
 For Jest with jest-junit, the [native report example](examples/jest-junit/) shows a green test run with duplicate report identities, plus a function-template control.
 
+For a JavaScript producer, the [Playwright API-only example](examples/playwright-api/)
+audits real multi-project and sharded reports, plus the blob-to-JUnit merge step.
+It keeps test failures and duplicate identities separate.
+
 ## Python API
 
 ```python
