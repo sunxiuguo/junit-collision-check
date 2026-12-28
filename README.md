@@ -164,6 +164,11 @@ it does not claim complete historical reporting or selective reruns.
 
 For Jest with jest-junit, the [native report example](examples/jest-junit/) shows a green test run with duplicate report identities, plus a function-template control.
 
+For a **synthetic link-checker example**, see
+[Keep distinct link occurrences visible](examples/link-occurrence/). It shows why
+different testcase `file` attributes do not distinguish identical names, and why
+an identity-clean report can still contain failed tests.
+
 ## Python API
 
 ```python
