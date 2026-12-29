@@ -87,6 +87,20 @@ class GitlabProfileTests(unittest.TestCase):
                 self.assertEqual(report['status'], 'clean')
                 self.assertEqual(report['summary']['testcases'], 1)
 
+    def test_literal_new_failure_type_preserves_gitlab_identity_counts(self):
+        for content in ['', ' ', 'synthetic detail']:
+            with self.subTest(content=content):
+                first = f'<testcase classname="c" name="x"><failure type="new">{content}</failure></testcase>'
+                same = f'<testcase classname="c" name="x"><failure type="new">{content}</failure></testcase>'
+                other = f'<testcase classname="c" name="y"><failure type="new">{content}</failure></testcase>'
+                passed = '<testcase classname="c" name="x"/>'
+                old_type = same.replace('type="new"', 'type="failed"')
+                for right, count in [(same, 1), (other, 2), (passed, 2), (old_type, 1)]:
+                    report = self.inspect(f'<testsuite name="s">{first}{right}</testsuite>')
+                    self.assertEqual(report['summary']['unique_identities'], count)
+                    self.assertEqual(report['status'], 'issues' if count == 1 else 'clean')
+                    self.assertEqual(report['summary']['potential_hidden_failure_groups'], 0)
+
     def test_metadata_and_literal_type_do_not_disambiguate_joined_keys(self):
         report = self.inspect('<testsuite name="s"><testcase classname="A_B" name="C" testId="a">'
             '<failure type="failed"/></testcase><testcase classname="A" name="B_C" runId="b">'
@@ -99,7 +113,7 @@ class GitlabProfileTests(unittest.TestCase):
         for value in ['symbol', 'yaml', 'array', 'date', 'datetime', 'dateTime', 'duration',
                       'integer', 'float', 'double', 'decimal', 'boolean', 'string',
                       'base64Binary', 'hexBinary', 'binary', 'file', 'unknown-type',
-                      '', 'Failed', 'FAILED', ' failed ', 'failed&#10;']:
+                      '', 'Failed', 'FAILED', ' failed ', 'failed&#10;', 'New', 'NEW', ' new ', 'new&#10;']:
             with self.subTest(value=value):
                 report = self.inspect('<testsuite name="s"><testcase name="x" testId="a" runId="r">'
                     f'<failure type="{value}">status: failed</failure></testcase></testsuite>')
@@ -110,6 +124,10 @@ class GitlabProfileTests(unittest.TestCase):
         for xml in [
             '<testsuite name="s" testId="a"><testcase name="x"/></testsuite>',
             '<testsuite name="s"><testcase name="x" type="failed"/></testsuite>',
+            '<testsuite name="s"><testcase name="x" type="new"/></testsuite>',
+            '<testsuite name="s"><testcase name="x"><error type="new"/></testcase></testsuite>',
+            '<testsuite name="s"><testcase name="x"><skipped type="new"/></testcase></testsuite>',
+            '<testsuite name="s"><testcase name="x"><failure type="new" nil="true"/></testcase></testsuite>',
             '<testsuite name="s"><testcase name="x" testId="a"><error type="failed"/></testcase></testsuite>',
             '<testsuite name="s"><testcase name="x" runId="r"><skipped type="failed"/></testcase></testsuite>',
             '<testsuite name="s"><testcase name="x" testId="a"><failure type="failed" nil="true"/></testcase></testsuite>',
