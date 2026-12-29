@@ -110,9 +110,9 @@ def parse_report(stream: BinaryIO, source: str, limits: Limits | None = None, *,
         if gitlab_profile:
             if namespace or name not in _GITLAB_ATTRIBUTES or set(attrs) - _GITLAB_ATTRIBUTES[name]:
                 fail("UNSUPPORTED_GITLAB_PROFILE", "Element or attribute is outside the supported GitLab profile")
-            # Pinned XML-converter evidence covers this literal, not arbitrary types.
+            # Pinned XML-converter evidence covers these producer literals, not arbitrary types.
             # Reserved types can coerce content or abort the consumer's entire suite.
-            if name == "failure" and "type" in attrs and attrs["type"] != "failed":
+            if name == "failure" and "type" in attrs and attrs["type"] not in {"failed", "new"}:
                 fail("UNSUPPORTED_GITLAB_PROFILE", "Failure type is outside the supported GitLab profile")
             if name == "testsuite" and not attrs.get("name", "").strip():
                 fail("UNSUPPORTED_GITLAB_PROFILE", "GitLab profile requires explicitly named suites")

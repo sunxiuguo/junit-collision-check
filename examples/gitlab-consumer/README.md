@@ -26,7 +26,7 @@ attributes are rejected rather than interpreted as valid identity records.
 Supported attributes are: testsuites: name/time/tests/failures/errors/skipped/disabled;
 testsuite: those plus timestamp/hostname/package/id/file/assertions; testcase:
 name/classname/file/line/time/assertions/testId/runId; failure: message/type, with
-`type` absent or exactly `failed`; error/skipped: message;
+`type` absent or exactly `failed` or `new`; error/skipped: message;
 property: name/value. System-out, system-err and properties accept no attributes.
 Only these elements are accepted, with whitespace-only text in structural
 containers. Result/output/property text is ignored. This deliberately rejects
@@ -117,7 +117,7 @@ renderer function, not the complete CLI, project lookup, dispatch or polling.
 This was not a full GitLab `Gemfile.lock` reproduction: the runtime used default
 bigdecimal 3.1.5 and racc 1.7.3, which differed from the pinned lock.
 
-The new profile allowance is only testcase `testId`/`runId` metadata and literal
+The historical TestSprite profile allowance was testcase `testId`/`runId` metadata and literal
 `failure type="failed"`. Converter checks included nonempty, empty and whitespace
 content. Duplicate failures, unique identities, mixed outcomes, passed/skipped
 cases and joined-key ambiguity matched retained consumer keys/statuses, including
@@ -127,11 +127,39 @@ printed, but IDs that a producer includes in testcase names remain visible.
 Do not generalize this to all TestSprite outcomes or all result `type` values.
 The pinned ActiveSupport converter turns `type="integer"` diagnostic content
 into a number and can abort parsing for `type="date"`; `symbol`/`yaml` are
-disallowed. Reserved types, other unknown values, and error `type` attributes
-still return exit 2 with `UNSUPPORTED_GITLAB_PROFILE`, even when a particular
-fixture happens to collect successfully. Empty error elements with `type`
+disallowed. Reserved types, other unknown values (except the separately verified
+Kubescape literal below), and error `type` attributes still return exit 2 with
+`UNSUPPORTED_GITLAB_PROFILE`, even when a particular fixture happens to collect
+successfully. Empty error elements with `type`
 attributes were checked but remain unsupported; untyped error elements are still
 allowed. The profile audits identity retention, not diagnostic text
 or timing parity. There was no hosted GitLab ingestion, UI screenshot, external
 adoption, account, credential or service traffic. A clean audit still leaves
 both tests failed in the after fixture.
+
+## Bounded Kubescape diff report check
+
+[Kubescape #7680](https://github.com/kubescape/kubescape/issues/7680) reports
+two distinct package findings serialized with the same testcase identity.
+[PR #7689](https://github.com/kubescape/kubescape/pull/7689) provides the complete
+before/after XML from its CLI using synthetic inputs. Both contain two failed
+cases and use literal `failure type="new"`. The PR is a third-party candidate,
+not a merged release or an integration of this auditor.
+
+On 2026-12-29 the unchanged pinned GitLab parser and report collector retained
+one failed case from the before report and two from the after report, while the
+job status stayed failed. The default tuple audit already returned exit 1/0.
+The previous opt-in profile rejected both as unsupported (exit 2).
+Allowing only the exact `failure type="new"` literal makes the GitLab profile
+match those counts. On the same pinned source, reversed reports, empty,
+whitespace and nonempty failure text, and separate files parsed into one job
+also retained the expected counts. An equal passed case stays in a separate
+outcome bucket, while equal `new` and `failed` failure records share one bucket.
+This does not change other type values,
+error/skipped attributes, default tuple semantics, or XML safety checks.
+
+Runtime: Ruby 3.3.8, ActiveSupport 7.2.3.1 and Nokogiri 1.19.4; official pinned
+gem hashes verified. As in the historical source checks, default bigdecimal
+3.1.5 and racc 1.7.3 differ from the full GitLab lock. No live GitLab ingestion,
+vulnerability scan, registry access, customer report or external adoption
+was performed. A clean identity audit still leaves both cases failed.
