@@ -47,6 +47,8 @@ python scripts/demo.py
 The control exits 0. The demo verifies both results and exits 0 if they match.
 All fixtures are synthetic. No test runner or external service is started.
 
+Runnable producer example: [HTTP Release Gate’s JUnit identity demo](https://github.com/ppsudipta/HTTP-Release-Gate/blob/bc3f96adf73774ebea31903caab613e6c4043078/examples/junit-identity-check/README.md) from a pinned source checkout compares duplicate and distinct endpoint names using the real gate and a pinned JCC checkout. Synthetic loopback; the release stays blocked in both cases.
+
 ## Use it on a report set
 
 ```sh
